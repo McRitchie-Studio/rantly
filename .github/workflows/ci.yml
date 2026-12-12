@@ -115,8 +115,12 @@ jobs:
           sudo mv "$CHROME_BIN" "$CHROME_BIN.sandboxed"
           printf '#!/bin/sh\nexec "%s.sandboxed" --no-sandbox "$@"\n' "$CHROME_BIN" | sudo tee "$CHROME_BIN" >/dev/null
           sudo chmod 0755 "$CHROME_BIN"
-          sudo ln -sf "$CHROME_BIN" /usr/bin/google-chrome
-          google-chrome --version
+          # The runner image ships its own newer Chrome, and chromedriver can find that copy
+          # at /opt/google/chrome without reading PATH. Both names must reach the pin.
+          for path in /usr/bin/google-chrome /opt/google/chrome/chrome; do
+            sudo ln -sf "$CHROME_BIN" "$path"
+            "$path" --version | tee /dev/stderr | grep -q ' 157\.'
+          done
 
       - name: Evict the runner's chromedriver so Selenium Manager fetches a matched one
         run: |

@@ -21,4 +21,9 @@ class CiChromePinTest < Minitest::Test
     assert_match(/\A\d+\z/, version, "setup-chrome floats on #{version.inspect}; pin a major")
     assert_operator version.to_i, :<, FIRST_BROKEN_MAJOR
   end
+
+  # The runner image carries its own Chrome, which chromedriver finds here without PATH.
+  def test_the_runners_own_chrome_is_replaced_by_the_pin
+    assert_includes File.read(WORKFLOW), "/opt/google/chrome/chrome"
+  end
 end
