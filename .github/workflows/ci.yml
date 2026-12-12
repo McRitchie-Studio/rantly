@@ -94,6 +94,34 @@ jobs:
         with:
           bundler-cache: true
 
+      # PINNED TO 157, as the hub's reusable-ci.yml pins it (hub task
+      # pin-ci-chrome-before-158). Chrome 158 rejects Capybara
+      # 3.40's teardown call (origin '*') as "* is not a valid URL", so every system test
+      # errors. Exit: drop this step and the next two once the hub drops its pin.
+      - name: Install Chrome 157 (Chrome for Testing)
+        id: chrome
+        uses: browser-actions/setup-chrome@v2
+        with:
+          chrome-version: "157"
+          install-chromedriver: false
+          install-dependencies: false
+
+      # Ubuntu 24.04 gives Chrome's sandbox no user namespace outside the packaged path,
+      # so wrap the binary in place, as the hub does.
+      - name: Run Chrome without its sandbox
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          sudo mv "$CHROME_BIN" "$CHROME_BIN.sandboxed"
+          printf '#!/bin/sh\nexec "%s.sandboxed" --no-sandbox "$@"\n' "$CHROME_BIN" | sudo tee "$CHROME_BIN" >/dev/null
+          sudo chmod 0755 "$CHROME_BIN"
+          sudo ln -sf "$CHROME_BIN" /usr/bin/google-chrome
+          google-chrome --version
+
+      - name: Evict the runner's chromedriver so Selenium Manager fetches a matched one
+        run: |
+          for bin in $(which -a chromedriver 2>/dev/null); do sudo rm -f "$bin"; done
+
       - name: Run System Tests
         env:
           RAILS_ENV: test
