@@ -5,7 +5,7 @@ require "application_system_test_case"
 # own palette, and the walk from the footer to the legal pages.
 class SiteFooterSystemTest < ApplicationSystemTestCase
   WIDTHS = [ 320, 390, 768, 1024, 1280 ].freeze
-  PAGES = [ "/", "/rants/we-said-140-and-we-meant-it", "/@rantly", "/privacy", "/terms" ].freeze
+  PAGES = [ "/", "/rants/we-said-140-and-we-meant-it", "/@rantly", "/privacy", "/terms", "/marketing-kit" ].freeze
 
   test "the footer fits every width without a sideways scroll, and keeps the email whole" do
     WIDTHS.each do |width|

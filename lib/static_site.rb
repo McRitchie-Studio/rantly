@@ -14,7 +14,8 @@ require "uri"
 # what the dynamic app answers, and it CRAWLS from the seeds: every internal href,
 # src, importmap entry and CSS url() is fetched too. Two kinds of link stop the
 # build, because a static host cannot answer them:
-#   - a query string (/?sort=x): the host ignores it, so the page would be wrong
+#   - a query string on a page (/?sort=x): the host ignores it, so the page would
+#     be wrong. One on an image (/icon.svg?kit) is dropped: the file is the same
 #   - a path the app does not answer 200 (a 404, or a redirect)
 #
 # The output is the directory-index layout every static host understands:
@@ -30,7 +31,7 @@ module StaticSite
   # The seed paths: every route, enumerated from the sample data, so a rant or a
   # user no page happens to link is still built.
   def self.seeds(data = SampleData.current)
-    [ "/", "/discussed", "/privacy", "/terms", "/up", "/404.html", "/icon.png", "/icon.svg", "/robots.txt" ] +
+    [ "/", "/discussed", "/privacy", "/terms", "/marketing-kit", "/up", "/404.html", "/icon.png", "/icon.svg", "/robots.txt" ] +
       data.rants.map { |rant| "/rants/#{rant.id}" } +
       data.users.map { |user| "/@#{user.handle}" }
   end
@@ -78,6 +79,9 @@ module StaticSite
   end
 
   class Builder
+    # The marketing kit's tiles carry ?kit (studio-engine, docs/SITE_FOOTER.md).
+    IMAGE_WITH_QUERY = /\.(?:png|svg)\?/
+
     # The file a path is written to. A page (HTML) with no extension gets a
     # directory of its own, so /rants/x and /rants/x/ both find it.
     def self.file_for(path, html:)
@@ -122,6 +126,7 @@ module StaticSite
         next unless html || type.start_with?("text/css")
 
         Links.internal(body, base: path, host: @host, css: !html).each do |link|
+          link = link.split("?").first if link.match?(IMAGE_WITH_QUERY)
           refuse_query!(link, path)
           queue << [ link, path ]
         end

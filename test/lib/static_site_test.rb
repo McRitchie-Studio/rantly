@@ -16,7 +16,7 @@ class StaticSiteTest < ActiveSupport::TestCase
   def page(path) = File.read(File.join(@out, path))
 
   test "every route the sample data names is a file, at its pretty-URL directory" do
-    expected = [ "index.html", "discussed/index.html", "privacy/index.html", "terms/index.html", "up/index.html" ] +
+    expected = [ "index.html", "discussed/index.html", "privacy/index.html", "terms/index.html", "marketing-kit/index.html", "up/index.html" ] +
       SampleData.current.rants.map { |rant| "rants/#{rant.id}/index.html" } +
       SampleData.current.users.map { |user| "@#{user.handle}/index.html" }
     expected.each { |path| assert File.file?(File.join(@out, path)), "#{path} was not written" }
@@ -85,6 +85,11 @@ class StaticSiteRefusalTest < ActiveSupport::TestCase
       build("/" => %(<a href="/?sort=x">x</a>), "/up" => "<body>ok</body>")
     end
     assert_match %r{/ links /\?sort=x}, error.message
+  end
+
+  test "a query on an image is dropped: the host serves the same file" do
+    manifest = build("/" => %(<img src="/icon.svg?kit">), "/up" => "<body>ok</body>", "/icon.svg" => "<svg></svg>")
+    assert_equal [ "icon.svg", "index.html", "up/index.html" ], manifest.keys.sort
   end
 
   test "a link to a page the app does not serve is refused" do

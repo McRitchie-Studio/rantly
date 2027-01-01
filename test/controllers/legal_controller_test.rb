@@ -5,7 +5,7 @@ require "test_helper"
 # practice to what the app actually does, so the day the app changes the
 # practice, this fails and points at app/views/legal/privacy.html.erb.
 class LegalControllerTest < ActionDispatch::IntegrationTest
-  PAGES = [ "/", "/?sort=discussed", "/rants/we-said-140-and-we-meant-it", "/@rantly", "/privacy", "/terms" ].freeze
+  PAGES = [ "/", "/?sort=discussed", "/rants/we-said-140-and-we-meant-it", "/@rantly", "/privacy", "/terms", "/marketing-kit" ].freeze
 
   test "the Privacy Policy names the operator and the date" do
     get privacy_path

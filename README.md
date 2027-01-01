@@ -23,6 +23,7 @@ thing only: shared views, the site footer and the standard page header (see
 | One rant, in full, with its comments and more from the author | `/rants/<id>` |
 | A profile: bio, rants, who they follow and who follows them | `/@<handle>` |
 | Privacy Policy · Terms of Service | `/privacy` · `/terms` |
+| Marketing Kit | `/marketing-kit` |
 | Health check | `/up` |
 
 The composer on the feed is a **labelled demo**: it counts toward the
@@ -72,11 +73,19 @@ take it for a full consumer, so Rantly keeps it footer-only itself:
 
 | Where | What | Why |
 |-------|------|-----|
-| `config/routes.rb` | No `Studio.routes(self)` | The engine draws no routes: no `/login`, `/admin`, `/_studio/*` |
+| `config/routes.rb` | `Studio.marketing_kit_routes(self)`, no `Studio.routes(self)` | The engine draws `/marketing-kit` and nothing else: no `/login`, `/admin`, `/_studio/*` |
 | `config/application.rb` | `rantly.engine_footer_only_eager_load` | Production eager loads only the engine's helpers; its controllers need a sign-in Rantly does not have |
 | `lib/tasks/token_database.rake` | `studio_engine:install:migrations` is a no-op | The hub's release sweep runs it after every engine publish; the engine's migrations would not migrate on SQLite |
 | `config/initializers/studio.rb` | `host_schema_check = false` | Boot does not demand the engine's `error_logs`, `theme_settings` and `image_caches` tables |
 | `app/assets/stylesheets/application.css` | `--color-*` tokens mapped to Rantly's palette | The footer reads the engine's theme tokens; without them it falls back to violet |
+
+## Marketing kit
+
+`/marketing-kit` is studio-engine's public kit page: the icon, the colours and the
+typefaces, declared in `config/initializers/studio.rb` (`config.marketing_kit`). The
+footer's About column links it. `app/javascript/application.js` loads the engine's
+controllers on that page alone, for the copy buttons. The static build
+(`lib/static_site.rb`) drops the `?kit` the page puts on its images.
 
 ## The token database
 

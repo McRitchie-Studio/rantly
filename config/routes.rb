@@ -13,4 +13,8 @@ Rails.application.routes.draw do
   # The legal pages the site footer links (config/initializers/studio.rb).
   get "privacy", to: "legal#privacy", as: :privacy
   get "terms", to: "legal#terms", as: :terms
+
+  # The engine's public kit page, /marketing-kit, and no other engine route. It
+  # reads no table and no session (config/initializers/studio.rb, marketing_kit).
+  Studio.marketing_kit_routes(self)
 end

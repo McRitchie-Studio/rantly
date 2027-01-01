@@ -3,7 +3,7 @@ require "test_helper"
 # Component tier: the studio-engine site footer as Rantly renders it
 # (config/initializers/studio.rb declares the facts; the engine draws them).
 class SiteFooterTest < ActionDispatch::IntegrationTest
-  PAGES = [ "/", "/discussed", "/?sort=discussed", "/rants/we-said-140-and-we-meant-it", "/@rantly", "/privacy", "/terms" ].freeze
+  PAGES = [ "/", "/discussed", "/?sort=discussed", "/rants/we-said-140-and-we-meant-it", "/@rantly", "/privacy", "/terms", "/marketing-kit" ].freeze
 
   test "every page ends with exactly one site footer, after Rantly's own colophon" do
     PAGES.each do |path|
@@ -39,7 +39,9 @@ class SiteFooterTest < ActionDispatch::IntegrationTest
     assert_select "footer[data-site-footer] nav[aria-label=About]" do
       assert_select "a[href=?][target=_blank]", "https://github.com/amcritchie/rantly", "The 2014 original"
       assert_select "a[href=?][target=_blank]", "https://mcritchie.studio/build", "Made with McRitchie Studio"
+      assert_select "a[href=?]", "/marketing-kit", "Marketing Kit"
     end
+    assert_select "footer[data-site-footer] a[href=?]", "/marketing-kit", { count: 1 }, "once, not under the logo too"
     assert_select "footer[data-site-footer] nav[aria-label=Legal]" do
       assert_select "a[href=?]", privacy_path, "Privacy Policy"
       assert_select "a[href=?]", terms_path, "Terms of Service"

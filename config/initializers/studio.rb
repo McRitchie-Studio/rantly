@@ -5,7 +5,8 @@
 # (config/database.yml) that exists for the shared tooling and holds nothing.
 # What Rantly takes from the engine is the footer helper
 # (`studio_site_footer`, the engine's app/helpers/studio/site_footer_helper.rb),
-# its partials and its scoped inline CSS, and the not-found page. The engine's
+# its partials and its scoped inline CSS, the marketing kit page and the
+# not-found page. The engine's
 # docs/SITE_FOOTER.md is the contract.
 #
 # It takes none of the engine's database features (auth, admin pages, error
@@ -13,7 +14,8 @@
 # are written for Postgres (`t.jsonb`, which SQLite does not have) and expect a
 # `users` table, so the token database cannot hold them:
 #   * config/routes.rb does NOT call Studio.routes(self), so the engine draws
-#     nothing: no /login, /signup, /admin, /error_logs, /_studio/*.
+#     one route, /marketing-kit, and no /login, /signup, /admin, /error_logs or
+#     /_studio/*.
 #   * lib/tasks/token_database.rake makes `studio_engine:install:migrations`
 #     a no-op, so the hub's release sweep copies no engine migration in.
 #   * host_schema_check below is off, so boot does not demand the engine's
@@ -40,6 +42,18 @@ Studio.configure do |config|
   # They read the --color-* tokens app/assets/stylesheets/application.css maps.
   config.page_header_self_styled = true
 
+  # The kit at /marketing-kit (docs/SITE_FOOTER.md, "The marketing kit"). The
+  # colours are application.css's tokens; test/controllers/marketing_kit_test.rb
+  # holds the two together. The icon is one artwork on every ground.
+  config.marketing_kit = {
+    tagline: "Let it all out",
+    logos: [ { title: "Icon", light: { png: "/icon.png", svg: "/icon.svg" } } ],
+    palette: [ { name: "Rant Red", hex: "#d63c1f" }, { name: "Rant Red, dark mode", hex: "#ff6a4d" },
+               { name: "Paper", hex: "#f5f1ea" }, { name: "Ink", hex: "#1d1a16" }, { name: "Night", hex: "#16130f" } ],
+    typefaces: [ { role: "Interface", family: "system-ui, 'Helvetica Neue', Arial", weight: 800, name: "System sans" },
+                 { role: "Rants", family: "'Iowan Old Style', Palatino, Georgia, serif", weight: 400, name: "Iowan Old Style" } ]
+  }
+
   # The footer's facts (docs/SITE_FOOTER.md, "The facts"). Like Turf Monster's:
   # a wordmark and logo, a tagline, link columns and a legal line. No address,
   # no map, no phone, no booking schedule and no social profiles: Rantly shows
@@ -61,7 +75,8 @@ Studio.configure do |config|
         [ "Rantly", [ [ "Latest rants", view.root_path ],
                       [ "Most discussed", view.discussed_path ] ] ],
         [ "About", [ [ "The 2014 original", "https://github.com/amcritchie/rantly" ],
-                     [ "Made with McRitchie Studio", "https://mcritchie.studio/build" ] ] ],
+                     [ "Made with McRitchie Studio", "https://mcritchie.studio/build" ],
+                     [ "Marketing Kit", view.studio_marketing_kit_path ] ] ],
         [ "Legal", [ [ "Privacy Policy", view.privacy_path ],
                      [ "Terms of Service", view.terms_path ] ] ]
       ],
